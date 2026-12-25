@@ -1,0 +1,100 @@
+[
+ {
+  "id": 1,
+  "paper": "solar.pdf",
+  "question": "What is the MAE of the LSTM model?",
+  "answerable": true,
+  "page": 2,
+  "scanned": false,
+  "contains": [
+   "2.6"
+  ]
+ },
+ {
+  "id": 2,
+  "paper": "solar.pdf",
+  "question": "Approximately what is the uptime of the South site, in percent?",
+  "answerable": true,
+  "page": 3,
+  "scanned": false,
+  "number": 70,
+  "tolerance": 5
+ },
+ {
+  "id": 3,
+  "paper": "solar.pdf",
+  "question": "What was the installation cost per site?",
+  "answerable": false,
+  "page": null,
+  "scanned": false
+ },
+ {
+  "id": 4,
+  "paper": "crops.pdf",
+  "question": "What yield did drip irrigation produce in t/ha?",
+  "answerable": true,
+  "page": 2,
+  "scanned": true,
+  "contains": [
+   "4.2"
+  ]
+ },
+ {
+  "id": 5,
+  "paper": "crops.pdf",
+  "question": "Which irrigation schedule had the lowest yield?",
+  "answerable": true,
+  "page": 2,
+  "scanned": true,
+  "contains": [
+   "biweekly"
+  ]
+ },
+ {
+  "id": 6,
+  "paper": "crops.pdf",
+  "question": "Approximately what is the germination rate of Seed B?",
+  "answerable": true,
+  "page": 3,
+  "scanned": false,
+  "number": 60,
+  "tolerance": 5
+ },
+ {
+  "id": 7,
+  "paper": "crops.pdf",
+  "question": "What was the soil pH?",
+  "answerable": false,
+  "page": null,
+  "scanned": false
+ },
+ {
+  "id": 8,
+  "paper": "network.pdf",
+  "question": "Approximately what is the hit rate of the Hybrid policy?",
+  "answerable": true,
+  "page": 2,
+  "scanned": true,
+  "number": 90,
+  "tolerance": 5
+ },
+ {
+  "id": 9,
+  "paper": "network.pdf",
+  "question": "What is the median latency for Edge placement in ms?",
+  "answerable": true,
+  "page": 3,
+  "scanned": false,
+  "contains": [
+   "42"
+  ]
+ },
+ {
+  "id": 10,
+  "paper": "network.pdf",
+  "question": "How much electricity did the edge servers consume?",
+  "answerable": false,
+  "page": null,
+  "scanned": false
+ }
+]

@@ -1,0 +1,4 @@
+-r requirements.txt
+colpali-engine>=0.3
+torch
+pillow
