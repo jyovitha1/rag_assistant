@@ -16,9 +16,9 @@ Reply with JSON only:
 
 def max_output_tokens():
     try:
-        value = int(os.getenv("MAX_OUTPUT_TOKENS") or 512)
+        value = int(os.getenv("MAX_OUTPUT_TOKENS") or 768)
     except (TypeError, ValueError):
-        value = 512
+        value = 768
     return max(1, min(value, 900))
 
 
@@ -76,7 +76,8 @@ def ask(question, pages, use_images=True):
     reply = client.chat.completions.create(
         model=os.environ["VLM_MODEL"],
         messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}],
-        max_tokens=max_output_tokens())
+        max_tokens=max_output_tokens(),
+        response_format={"type": "json_object"})
     return validate(reply.choices[0].message.content or "", pages)
 
 
