@@ -14,6 +14,14 @@ Reply with JSON only:
 {"abstain": false, "answer": "...", "citations": [{"page": 1, "label": "Table 1", "value_type": "exact"}]}"""
 
 
+def max_output_tokens():
+    try:
+        value = int(os.getenv("MAX_OUTPUT_TOKENS") or 512)
+    except (TypeError, ValueError):
+        value = 512
+    return max(1, min(value, 900))
+
+
 def missing_config():
     return [k for k in ("VLM_API_KEY", "VLM_MODEL") if not os.getenv(k)]
 
@@ -67,7 +75,8 @@ def ask(question, pages, use_images=True):
     content.append({"type": "text", "text": "Question: " + question})
     reply = client.chat.completions.create(
         model=os.environ["VLM_MODEL"],
-        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
+        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}],
+        max_tokens=max_output_tokens())
     return validate(reply.choices[0].message.content or "", pages)
 
 
@@ -93,7 +102,8 @@ def ask_general(question):
                 "content": "Answer using general knowledge. If you don't know, say so."
             },
             {"role": "user", "content": question}
-        ]
+        ],
+        max_tokens=max_output_tokens()
     )
 
     return {
