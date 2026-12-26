@@ -11,11 +11,20 @@ load_dotenv()
 # (which should not be done). Map Streamlit secrets into the environment used
 # by the existing application modules.
 try:
-    for key in ("VLM_API_KEY", "VLM_MODEL", "VLM_BASE_URL", "USE_COLPALI",
-                "COLPALI_MODEL", "COLPALI_DEVICE", "HF_TOKEN", "TOP_K",
-                "MAX_PAGES", "OCR_LANG", "TESSDATA_PREFIX"):
-        if not os.getenv(key) and key in st.secrets:
+    secret_keys = ("VLM_API_KEY", "VLM_MODEL", "VLM_BASE_URL", "USE_COLPALI",
+                   "COLPALI_MODEL", "COLPALI_DEVICE", "HF_TOKEN", "TOP_K",
+                   "MAX_PAGES", "OCR_LANG", "TESSDATA_PREFIX")
+    for key in secret_keys:
+        if os.getenv(key):
+            continue
+        if key in st.secrets:
             os.environ[key] = str(st.secrets[key])
+            continue
+        for section_name in ("general", "secrets"):
+            section = st.secrets.get(section_name, {})
+            if key in section:
+                os.environ[key] = str(section[key])
+                break
 except Exception:
     # Local runs may not have Streamlit secrets configured.
     pass
@@ -35,8 +44,9 @@ def build_text_index(pages):
     return retrieve.TextIndex(pages)
 
 if llm.missing_config():
-    st.warning("Setup needed: add " + ", ".join(llm.missing_config()) +
-               " to .env and restart. You can still upload and preview, but not ask questions.")
+    st.warning("Setup needed: configure " + ", ".join(llm.missing_config()) +
+               " in Streamlit Secrets (or local .env), then reboot/redeploy the app. "
+               "You can still upload and preview, but not ask questions.")
 
 
 def go_to(page):
