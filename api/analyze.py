@@ -5,10 +5,13 @@ import sys
 from email.parser import BytesParser
 from email.policy import default
 from http.server import BaseHTTPRequestHandler
+from dotenv import load_dotenv
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+
+load_dotenv(os.path.join(ROOT, ".env"))
 
 from rag import llm, pdf, retrieve
 
