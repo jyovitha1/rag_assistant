@@ -6,9 +6,33 @@ from dotenv import load_dotenv
 from rag import llm, pdf, retrieve
 
 load_dotenv()
+
+# Streamlit deployments cannot access a local .env file unless it is committed
+# (which should not be done). Map Streamlit secrets into the environment used
+# by the existing application modules.
+try:
+    for key in ("VLM_API_KEY", "VLM_MODEL", "VLM_BASE_URL", "USE_COLPALI",
+                "COLPALI_MODEL", "COLPALI_DEVICE", "HF_TOKEN", "TOP_K",
+                "MAX_PAGES", "OCR_LANG", "TESSDATA_PREFIX"):
+        if not os.getenv(key) and key in st.secrets:
+            os.environ[key] = str(st.secrets[key])
+except Exception:
+    # Local runs may not have Streamlit secrets configured.
+    pass
+
 st.set_page_config(page_title="Intelligent Multimodal RAG Assistant", layout="wide")
 st.title("Intelligent Multimodal RAG Assistant")
 state = st.session_state
+
+
+@st.cache_data(max_entries=3)
+def process_pdf(data, max_pages, ocr_lang):
+    return pdf.process(data, max_pages=max_pages, ocr_lang=ocr_lang)
+
+
+@st.cache_resource(max_entries=3)
+def build_text_index(pages):
+    return retrieve.TextIndex(pages)
 
 if llm.missing_config():
     st.warning("Setup needed: add " + ", ".join(llm.missing_config()) +
@@ -27,15 +51,20 @@ if not upload:
 data = upload.getvalue()
 doc_id = hashlib.sha256(data).hexdigest()
 if state.get("doc_id") != doc_id:
-    bar = st.progress(0.0, "Reading pages…")
     try:
-        pages, warnings = pdf.process(data, lambda i, n: bar.progress(i / n, f"Processed page {i} of {n}"))
-        with st.spinner("Indexing (the first ColPali run downloads the model)…"):
-            index, note = retrieve.build_index(pages)
+        try:
+            max_pages = int(os.getenv("MAX_PAGES") or 100)
+        except (TypeError, ValueError):
+            max_pages = 100
+        with st.spinner("Processing PDF and building retrieval index…"):
+            pages, warnings = process_pdf(data, max_pages, os.getenv("OCR_LANG") or "eng")
+            if (os.getenv("USE_COLPALI") or "true").lower() == "true":
+                index, note = retrieve.build_index(pages)
+            else:
+                index, note = build_text_index(pages), "ColPali is disabled; using text search."
     except Exception as e:
         st.error(str(e))
         st.stop()
-    bar.empty()
     state.update(doc_id=doc_id, pages=pages, index=index, history=[], page=1,
                  warnings=warnings + ([note] if note else []))
 

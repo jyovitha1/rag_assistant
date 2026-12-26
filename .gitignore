@@ -1,5 +1,6 @@
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 .venv/
 __pycache__/
