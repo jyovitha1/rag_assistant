@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type Citation = {
   page: number;
@@ -22,6 +22,17 @@ export default function Home() {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState("");
+
+  useEffect(() => {
+    if (!file) {
+      setPdfUrl("");
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPdfUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -81,6 +92,23 @@ export default function Home() {
           {busy ? "Analyzing..." : "Ask"}
         </button>
       </form>
+
+      {pdfUrl && (
+        <section className="panel">
+          <h2>Uploaded PDF</h2>
+          <object
+            data={pdfUrl}
+            type="application/pdf"
+            aria-label="Uploaded PDF preview"
+            style={{ width: "100%", height: 700, border: 0 }}
+          >
+            <p>
+              PDF preview is unavailable in this browser.{" "}
+              <a href={pdfUrl} target="_blank" rel="noreferrer">Open the uploaded PDF</a>.
+            </p>
+          </object>
+        </section>
+      )}
 
       {error && <p className="error">{error}</p>}
 
